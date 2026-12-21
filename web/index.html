@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>TechNova Secure Solutions</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+<h1>TechNova Secure Solutions</h1>
+<nav>
+<a href="#about">About</a>
+<a href="#services">Services</a>
+<a href="#network">Network</a>
+<a href="#contact">Contact</a>
+<button id="darkBtn">Dark Mode</button>
+</nav>
+<p id="clock"></p>
+</header>
+
+<main>
+<section id="about">
+<h2>About Us</h2>
+<p>TechNova is a start-up opening a new office for 85 devices. We plan hardware, network, website and security for small offices.</p>
+</section>
+
+<section id="services">
+<h2>Our Services</h2>
+<ul>
+<li>Network Design and Setup</li>
+<li>Website Development</li>
+<li>Linux Server Setup</li>
+<li>Cyber Security</li>
+</ul>
+</section>
+
+<section id="network">
+<h2>Our Network Plan</h2>
+<table>
+<tr><th>Group</th><th>Network</th><th>Gateway</th></tr>
+<tr><td>Staff</td><td>192.168.20.0 /26</td><td>192.168.20.1</td></tr>
+<tr><td>Developers</td><td>192.168.20.64 /27</td><td>192.168.20.65</td></tr>
+<tr><td>Guests</td><td>192.168.20.96 /28</td><td>192.168.20.97</td></tr>
+</table>
+</section>
+
+<section id="contact">
+<h2>Contact Us</h2>
+<form id="contactForm">
+<input type="text" id="name" placeholder="Your Name"><br><br>
+<input type="email" id="email" placeholder="Your Email"><br><br>
+<textarea id="message" placeholder="Your Message"></textarea><br><br>
+<button type="submit">Send</button>
+<p id="msg"></p>
+</form>
+</section>
+</main>
+
+<footer>
+<p>&copy; <span id="year"></span> TechNova Secure Solutions | Made by Aleeza Hafiz - 024596</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
