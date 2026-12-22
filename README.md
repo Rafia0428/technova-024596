@@ -1,7 +1,12 @@
-# TechNova Secure Solutions - Digital Office in a Box
-Name: Aleeza Hafiz
-Roll No: 024596
-Department: Cyber Security
+# TechNova Secure Solutions — Lab 14
+Digital Office in a Box — Computer Workshop Lab 14 (IIUI)
 
-TechNova is a start-up opening a new office for about 85 devices.
-This project plans the hardware, network, website, Linux server, log investigation and security for the office.
+## Group Members
+- Rafia (024735/BECS/F 26)
+- Maham Mumtaz (024567/BECS/F 26)
+- Haya Fatima (024750/BECS/F 26)
+- Rafia Tabassum (024679/BECS/F 26)
+- Aymen Shehzadi (024573/BECS/F 26)
+- Aleeza Hafeez (024596/BECS/F 26)
+
+## Project Structure
