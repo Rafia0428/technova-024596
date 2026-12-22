@@ -10,3 +10,4 @@ Digital Office in a Box — Computer Workshop Lab 14 (IIUI)
 - Aleeza Hafeez (024596/BECS/F 26)
 
 ## Project Structure
+docs/ network/ web/ linux/ python/ report/ screenshots/ security/
