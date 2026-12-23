@@ -1,0 +1,10 @@
+$ staff01 writes staff/probe.txt
+PASS: staff write
+$ dev01 writes dev/probe.txt
+PASS: developer write
+$ guest01 reads guest/welcome.txt
+Welcome to TechNova.
+$ guest01 attempts to write guest/probe.txt
+touch: cannot touch '/srv/technova/guest/probe.txt': Permission denied
+$ guest01 attempts to list staff/
+ls: cannot open directory '/srv/technova/staff': Permission denied

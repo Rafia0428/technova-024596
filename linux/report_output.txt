@@ -1,0 +1,9 @@
+$ ./server_report.sh
+2026-12-22T10:12:25+00:00
+technova-server
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root       2.4G  445M  2.0G  19% /
+total 12
+drwxrws--- 2 root tndev   4096 Dec 22 10:12 dev
+drwxr-s--- 2 root tnguest 4096 Dec 22 10:12 guest
+drwxrws--- 2 root tnstaff 4096 Dec 22 10:12 staff

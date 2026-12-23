@@ -1,0 +1,48 @@
+#!/bin/bash
+set -eu
+export LC_ALL=C
+echo LAB_SETUP_BEGIN
+install -d -m 0755 /srv/technova
+for role in staff dev guest; do
+  groupadd "tn$role"
+  useradd -m -g "tn$role" "${role}01"
+  install -d -o root -g "tn$role" -m 0770 "/srv/technova/$role"
+done
+chmod 2770 /srv/technova/{staff,dev}
+chmod 2750 /srv/technova/guest
+printf 'Welcome to TechNova.\n' >/srv/technova/guest/welcome.txt
+chown root:tnguest /srv/technova/guest/welcome.txt
+chmod 0640 /srv/technova/guest/welcome.txt
+echo LAB_STATUS_BEGIN
+echo '$ ./server_report.sh'
+/opt/technova/server_report.sh | tee /opt/technova/report_output.txt
+echo LAB_STATUS_END
+echo LAB_ACCESS_BEGIN
+echo '$ staff01 writes staff/probe.txt'
+runuser -u staff01 -- touch /srv/technova/staff/probe.txt
+echo 'PASS: staff write'
+echo '$ dev01 writes dev/probe.txt'
+runuser -u dev01 -- touch /srv/technova/dev/probe.txt
+echo 'PASS: developer write'
+echo '$ guest01 reads guest/welcome.txt'
+runuser -u guest01 -- cat /srv/technova/guest/welcome.txt
+echo '$ guest01 attempts to write guest/probe.txt'
+if runuser -u guest01 -- touch /srv/technova/guest/probe.txt; then exit 1; fi
+echo '$ guest01 attempts to list staff/'
+if runuser -u guest01 -- ls /srv/technova/staff; then exit 1; fi
+echo LAB_ACCESS_END
+export DEBIAN_FRONTEND=noninteractive
+if timeout 180 apt-get -o Acquire::Retries=0 -o Acquire::http::Timeout=20 update && timeout 180 apt-get -y install nginx; then
+  install -m 644 /opt/technova/{index.html,style.css,script.js} /var/www/html/
+  systemctl enable --now nginx
+  echo LAB_NGINX_READY
+else
+  echo LAB_NGINX_UNAVAILABLE
+fi
+
+# Successful publication on the second Ubuntu VM boot
+cp /opt/technova/index.html /var/www/html/index.html
+cp /opt/technova/style.css /var/www/html/style.css
+cp /opt/technova/script.js /var/www/html/script.js
+systemctl is-active nginx
+# Browser on the host: http://127.0.0.1:18080/ returned HTTP 200 from nginx/1.24.0 (Ubuntu).
