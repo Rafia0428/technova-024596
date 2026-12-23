@@ -1,0 +1,618 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+
+\usepackage{graphicx,tabularx,array}
+
+\setlength{\parindent}{0pt}
+
+\setlength{\parskip}{6pt}
+
+\emergencystretch=3em
+
+\begin{document}
+
+International Islamic University, Islamabad
+
+Faculty of Engineering and Technology
+
+Department of Electrical and Computer Engineering
+
+Computer Workshop
+
+\section*{Digital Office in a Box}
+
+Lab 14 Report — TechNova Secure Solutions
+
+Group members and registration numbers\\
+Rafia  ·  024735/BECS/F 26  ·  Submission contact\\
+Maham Mumtaz  ·  24567/BECS/F 26\\
+Haya Fatima  ·  024750/BECS/F 26\\
+Rafia Tabassum  ·  024679/BECS/F 26\\
+Aymen Shehzadi  ·  024573/BECS/F 26\\
+Aleeza Hafeez  ·  024596/BECS/F 26
+
+\section*{Abstract}
+
+This report designs a small office for 85 devices across Staff, Developers and Guests. It presents hardware budgets, a VLSM address plan, a tested website prototype, and a Python analysis of synthetic login records. It also documents the proposed Linux deployment and Windows security checks for the lab PC.
+
+\subsection*{Evidence scope}
+
+The Packet Tracer capture records three successful tests. Website images are browser captures. The hardware and Windows baseline use local measurements. The login notebook was executed on 75 synthetic records because the course material supplied only the PDF. The Ubuntu figures show output from a disposable VirtualBox VM. The Windows policy, firewall and sharing configuration still requires an assigned lab environment.
+
+Course reference: Computer Workshop, Lab 14, Open-Ended Lab: Digital Office in a Box, pp. 2–7. The requested Word report follows the module order in the manual.
+
+\section*{Module 1 — Hardware and operating systems}
+
+The workstation is sized for office applications. The Linux server adds memory, storage and CPU capacity for hosting and file sharing.
+
+\subsection*{Staff workstation}
+
+{\small\setlength{\tabcolsep}{0.5pt}
+
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+
+\textbf{Component} & \textbf{Choice} & \textbf{Reason} & \textbf{Approx. PKR} \\
+
+\hline
+
+CPU & Ryzen 5 5600 & Six cores for office multitasking. & 26,000 \\
+
+\hline
+
+Base bundle & B450M, case and 500 W PSU & Compatible board, enclosure and power in one bundle. & 35,000 \\
+
+\hline
+
+Memory & 16 GB DDR4-3200 & Capacity for documents and browser tabs. & 7,500 \\
+
+\hline
+
+Storage & 512 GB NVMe SSD & Fast boot and local document access. & 8,000 \\
+
+\hline
+
+GPU and cooler & Quadro P1000 and air cooler & Display output and CPU cooling. & 22,000 \\
+
+\hline
+
+Total & Budget 120,000 & Estimated headroom 21,500. & 98,500 \\
+
+\end{tabularx}}
+
+\subsection*{Small server}
+
+{\small\setlength{\tabcolsep}{0.5pt}
+
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+
+\textbf{Component} & \textbf{Choice} & \textbf{Reason} & \textbf{Approx. PKR} \\
+
+\hline
+
+CPU & Ryzen 7 5700X & Eight cores for concurrent services. & 41,000 \\
+
+\hline
+
+Base bundle & Case with base board and PSU & Enclosure and base configuration for upgrade pricing. & 35,000 \\
+
+\hline
+
+Board upgrade & Gigabyte B550M Aorus Elite & AM4 compatibility and expansion for storage. & 15,500 \\
+
+\hline
+
+Memory & 32 GB DDR4-3200 & Room for services and file caching. & 15,000 \\
+
+\hline
+
+Storage & 1 TB NVMe SSD & Space for site files and logs. & 16,000 \\
+
+\hline
+
+PSU upgrade & Cougar 550 W 80+ Bronze & Electrical headroom for the configured system. & 6,500 \\
+
+\hline
+
+GPU and cooler & Quadro P1000 and air cooler & Local setup display and CPU cooling. & 22,000 \\
+
+\hline
+
+Total & Budget 300,000 & Estimated headroom 149,000. & 151,000 \\
+
+\end{tabularx}}
+
+Price reference. ALB Computer, AMD AM4 custom PC and add-on prices
+
+The listing was marked out of stock. Totals use its published bundle and add-on figures as estimates and cover the tower hardware.
+
+\subsection*{OS choice and inventory}
+
+Use Windows 11 with an Ubuntu VM for developers. This retains Windows applications while giving developers a consistent Linux environment. The VM uses host RAM and disk space, so cap its resources and expand them after measuring demand. Use Ubuntu for the server.
+
+The inventory on the next page describes the computer used to prepare this report. The two budgets above describe proposed purchases for TechNova.
+
+\subsection*{Module 1 — Computer inventory}
+
+\begin{center}\includegraphics[width=0.94\linewidth,height=0.44\textheight,keepaspectratio]{figures/figure-01.png}\end{center}
+
+\smallskip{\small\textit{Figure 1. Hardware readings from Windows CIM and Get-PhysicalDisk.}}
+
+The installed memory totals 12 GiB. Windows reports two SATA drives. The SSD provides 256 GB and the hard drive provides 500 GB, rounded to their decimal capacities. The baseboard manufacturer is Hewlett-Packard and the product code is 2247.
+
+For development on this computer, a small Ubuntu VM would share the 12 GiB of RAM with Windows. An initial 4 GiB allocation would leave about 8 GiB for Windows and other applications. Monitor memory use before increasing the allocation.
+
+\section*{Module 2 — Network design}
+
+The 192.168.20.0/24 block is divided using variable-length subnet masks. Staff receives the largest subnet first. Each subnet reserves its first usable address for the default gateway.
+
+{\small\setlength{\tabcolsep}{0.5pt}
+
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+
+\textbf{Group} & \textbf{Network/prefix} & \textbf{Subnet mask} & \textbf{First/last usable} & \textbf{Broadcast} & \textbf{Gateway} \\
+
+\hline
+
+Staff / 50 devices & 192.168.20.0/26 & 255.255.255.192 & 192.168.20.1 / 192.168.20.62 & 192.168.20.63 & 192.168.20.1 \\
+
+\hline
+
+Developers / 25 devices & 192.168.20.64/27 & 255.255.255.224 & 192.168.20.65 / 192.168.20.94 & 192.168.20.95 & 192.168.20.65 \\
+
+\hline
+
+Guests / 10 devices & 192.168.20.96/28 & 255.255.255.240 & 192.168.20.97 / 192.168.20.110 & 192.168.20.111 & 192.168.20.97 \\
+
+\end{tabularx}}
+
+After reserving gateways, the three networks support 61, 29 and 13 endpoints respectively. The remaining address space is available for later allocation.
+
+\begin{center}\includegraphics[width=0.94\linewidth,height=0.44\textheight,keepaspectratio]{figures/figure-02.png}\end{center}
+
+\smallskip{\small\textit{Figure 2. Proposed Developers star topology and static device addresses.}}
+
+The planned Developer PCs 1, 2 and 3 correspond to PC0, PC1 and PC2 in Packet Tracer. The proposed Linux host corresponds to Server0. Each endpoint uses a Cat6 straight-through cable to a separate switch port. One cable failure affects a single endpoint. Failure of the central switch disconnects the whole segment.
+
+\section*{Module 2 — Packet Tracer verification}
+
+The simulator uses a 2960 switch, three PC-PT devices and one Server-PT. Each endpoint is connected to a separate switch port with a copper straight-through link. All four links showed green status before testing.
+
+In Desktop  to  IP Configuration, PC0, PC1, PC2 and Server0 were assigned 192.168.20.66, .67, .68 and .69 respectively, each with subnet mask 255.255.255.224. The .65 gateway is reserved for a future router. The same-subnet tests run through the switch.
+
+In Realtime mode, Add Simple PDU sent one ICMP echo test at a time from PC0 to PC1, PC2 and Server0. The topology and tests were saved in office.pkt.
+
+\begin{center}\includegraphics[width=0.94\linewidth,height=0.44\textheight,keepaspectratio]{figures/figure-03.png}\end{center}
+
+\smallskip{\small\textit{Figure 3. Packet Tracer screenshot of the Developers star and its three successful ICMP tests.}}
+
+The PDU List shows Successful for all three destinations. PC0 (192.168.20.66) reached PC1 (.67), PC2 (.68) and Server0 (.69) through the access switch. This verifies connectivity inside the simulated Developers subnet.
+
+\section*{Module 3 — Company website}
+
+The site uses a semantic header, navigation, About, Services, Contact and a footer. Flexbox places the service cards side by side on desktop and stacks them at widths up to 600 px. JavaScript fills the footer year and validates the contact form in place.
+
+\begin{center}\includegraphics[width=0.94\linewidth,height=0.44\textheight,keepaspectratio]{figures/figure-04.png}\end{center}
+
+\smallskip{\small\textit{Figure 4. Desktop browser capture at 1,060 px showing the homepage and its service cards.}}
+
+\begin{center}\includegraphics[width=0.94\linewidth,height=0.44\textheight,keepaspectratio]{figures/figure-05.png}\end{center}
+
+\smallskip{\small\textit{Figure 5. The 400 px view stacks the cards and fits the viewport.}}
+
+\begin{center}\includegraphics[width=0.94\linewidth,height=0.44\textheight,keepaspectratio]{figures/figure-06.png}\end{center}
+
+\smallskip{\small\textit{Figure 6. A malformed email produces an inline error.}}
+
+The browser test also covered an empty name, a message shorter than 10 characters, and a valid entry. Valid input produced green feedback. The form provides client-side validation for the prototype.
+
+\subsection*{Module 3 — Contact form test results}
+
+\begin{center}\includegraphics[width=0.94\linewidth,height=0.44\textheight,keepaspectratio]{figures/figure-07.png}\end{center}
+
+\smallskip{\small\textit{Figure 7. The browser displays green feedback after the corrected form passes validation.}}
+
+The same message that triggered the email error in Figure 6 passed after the address was corrected to amina@example.com. The feedback appeared below the button without a page reload. This test used a temporary local HTTP server. The form checks input locally and has no delivery service.
+
+The other browser tests rejected a blank name and a message shorter than ten characters. The 400 px test confirmed that the cards stacked vertically and that the page fit the viewport without horizontal scrolling.
+
+The Ubuntu deployment is documented separately under Module 4, with the browser capture served by nginx.
+
+\section*{Module 4 — Linux server and containers}
+
+The lab uses an Ubuntu 24.04 virtual machine in VirtualBox. It isolates the users and folders used for the exercise. The directory table shows the permission settings applied inside the guest.
+
+{\small\setlength{\tabcolsep}{0.5pt}
+
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+
+\textbf{Directory} & \textbf{Owner:group} & \textbf{Mode} & \textbf{Intended access} \\
+
+\hline
+
+/srv/technova & root:root & 0755 & Allows users to traverse to their assigned directory. \\
+
+\hline
+
+staff & root:tnstaff & 2770 & User staff01 can read and write through group tnstaff. \\
+
+\hline
+
+dev & root:tndev & 2770 & User dev01 can read and write through group tndev. \\
+
+\hline
+
+guest & root:tnguest & 2750 & User guest01 can list and open readable files in guest. \\
+
+\end{tabularx}}
+
+Create each user with only the appropriate project group membership. The leading 2 sets the setgid bit so new entries inherit the directory group. Guest files need group-read permission, for example mode 0640. The guest account has no access to staff.
+
+\subsection*{Server report script}
+
+\begin{verbatim}
+
+#!/usr/bin/env bash
+set -e
+date
+hostname
+df -h /
+ls -l /srv/technova
+
+\end{verbatim}
+
+Save the script as linux/server\_report.sh. Make it executable and redirect its output to linux/report\_output.txt. In the Ubuntu container, verify staff and developer writes, guest reads, and denial of guest writes and guest access to staff.
+
+\subsection*{Website deployment and evidence}
+
+sudo apt-get update\\
+sudo apt-get install -y nginx\\
+sudo install -m 644 index.html style.css script.js /var/www/html/\\
+sudo systemctl enable --now nginx
+
+nginx served the website from the Ubuntu guest. VirtualBox forwarded host TCP port 18080 on 127.0.0.1 to the guest’s TCP port 80. The browser received HTTP 200 and an nginx Server header.
+
+Ubuntu 24.04 LTS virtual machine with nginx
+
+\section*{Module 4 — Linux terminal verification}
+
+\begin{center}\includegraphics[width=0.94\linewidth,height=0.44\textheight,keepaspectratio]{figures/figure-08.png}\end{center}
+
+\smallskip{\small\textit{Figure 8. Server report captured from the Ubuntu VM.}}
+
+The group field identifies which role can access each folder. Staff and developers have group write permission. Guests have group read and traverse permissions on guest. The script records the host and its root filesystem usage.
+
+\begin{center}\includegraphics[width=0.94\linewidth,height=0.44\textheight,keepaspectratio]{figures/figure-09.png}\end{center}
+
+\smallskip{\small\textit{Figure 9. Access tests captured from the Ubuntu VM.}}
+
+Both permitted writes completed, and guest01 read welcome.txt. The same guest account received Permission denied when it tried to create a file in guest or list the staff directory.
+
+\subsection*{Module 4 — Website served by nginx}
+
+\begin{center}\includegraphics[width=0.94\linewidth,height=0.44\textheight,keepaspectratio]{figures/figure-10.png}\end{center}
+
+\smallskip{\small\textit{Figure 10. Browser capture of the site served by the Ubuntu guest.}}
+
+The capture shows the same TechNova site delivered over HTTP. The browser test verified an HTTP 200 response with the nginx Server header through the localhost forwarding rule.
+
+\section*{Module 5 — Login log investigation}
+
+A 75-row synthetic CSV was generated with the four required fields: timestamp, username, source\_ip and result. Python with pandas loaded and grouped the records. The instructor-provided log is needed to calculate the actual lab results.
+
+\begin{center}\includegraphics[width=0.94\linewidth,height=0.44\textheight,keepaspectratio]{figures/figure-11.png}\end{center}
+
+\smallskip{\small\textit{Figure 11. Browser capture of the bar chart produced from the synthetic CSV.}}
+
+The dataset contained 22 successful and 53 failed logins. A source was flagged when it had more than eight failures in the sample. This cutoff prioritizes repeated failures for manual review. The flagged sources were 203.0.113.84 (18), 198.51.100.27 (13) and 192.0.2.44 (9).
+
+\subsection*{Python listing}
+
+\begin{verbatim}
+
+from pathlib import Path
+import pandas as pd
+
+log = pd.read_csv("sample_auth_log.csv")
+print(log.head(5), len(log))
+print(log["result"].value_counts())
+failed = log.loc[log["result"].eq("FAILED"), "source_ip"]
+counts = failed.value_counts()
+print(counts.head(5))
+flagged = counts[counts.gt(8)].index
+Path("suspicious_ips.txt").write_text("\n".join(flagged) + "\n")
+
+\end{verbatim}
+
+The sample run produced suspicious\_ips.txt and a sample block\_ips.bat with a per-address inbound block command. The addresses are documentation examples. Use the instructor’s CSV to regenerate the results and review the flagged records before selecting an address for the lab firewall exercise.
+
+\subsection*{Module 5 — Executed notebook results}
+
+\begin{center}\includegraphics[width=0.94\linewidth,height=0.44\textheight,keepaspectratio]{figures/figure-12.png}\end{center}
+
+\smallskip{\small\textit{Figure 12. Output captured from the executed Python analysis.}}
+
+The notebook processed all 75 sample records and generated the suspicious-address list and batch file. At a threshold of more than eight failed attempts, it flagged three addresses.
+
+\section*{Module 6 — Windows security}
+
+The baseline below documents the current computer. The checklist gives the target settings for the assigned lab environment.
+
+\subsection*{Module 6 — Observed Windows settings}
+
+\begin{center}\includegraphics[width=0.94\linewidth,height=0.44\textheight,keepaspectratio]{figures/figure-13.png}\end{center}
+
+\smallskip{\small\textit{Figure 13. Readings from net accounts and Get-MpComputerStatus on the local PC.}}
+
+The recorded minimum length was zero characters and the maximum age was 42 days. The lab specifies eight characters and 90 days. The output does not establish whether password complexity is enabled.
+
+Defender reported that antivirus protection was enabled. The last quick scan took 1 minute 55 seconds. The timestamps establish when the scan ran. Its detection result requires the scan summary in Windows Security.
+
+\subsection*{Module 6 — Lab security checklist}
+
+Create opsuser as a standard user. Capture net localgroup Administrators to verify that the account is absent from that group.
+
+Record net accounts before and after setting an 8-character minimum and a 90-day maximum password age. Capture password complexity separately in Local Security Policy where available.
+
+Block inbound traffic from the highest-ranked address in the instructor’s CSV and block inbound TCP port 23. Use netsh advfirewall firewall show rule for each named rule and save the output.
+
+Share TechNova\_Share with Read for opsuser and Full Control for the administrator. Align NTFS permissions with the share, confirm using net share, and test reading and attempted file creation as opsuser from the partner PC if available.
+
+Run a Microsoft Defender quick scan and capture the time and result in Windows Security or Get-MpComputerStatus. Save the outputs in security/evidence.md.
+
+Microsoft Learn, netsh advfirewall reference
+
+\subsection*{Commands for the lab PC}
+
+\begin{verbatim}
+
+net user opsuser * /add
+net localgroup Administrators
+net accounts
+net accounts /minpwlen:8 /maxpwage:90
+
+\end{verbatim}
+
+Use an elevated Command Prompt on the assigned lab PC. Save the first net accounts output before applying the settings and run it again afterward. For supported editions, enable the complexity setting in Local Security Policy  to  Account Policies  to  Password Policy and capture it separately.
+
+\begin{verbatim}
+
+netsh advfirewall firewall add rule name="Block Inbound Telnet" ^
+  dir=in action=block protocol=TCP localport=23
+netsh advfirewall firewall show rule name="Block Inbound Telnet"
+net share TechNova_Share
+
+\end{verbatim}
+
+Use the selected command generated by the analysis for the inbound source-address rule and verify it by its exact name. For the Defender scan, use an elevated PowerShell window and record the result from Windows Security after running the command below.
+
+\begin{verbatim}
+
+Start-MpScan -ScanType QuickScan
+Get-MpComputerStatus | Select QuickScanStartTime, QuickScanEndTime
+
+\end{verbatim}
+
+\section*{Module 6 — Windows security verification}
+
+\begin{center}\includegraphics[width=0.94\linewidth,height=0.44\textheight,keepaspectratio]{figures/figure-14.png}\end{center}
+
+\smallskip{\small\textit{Figure 14. Read-only verification of the lab firewall rule, account and share.}}
+
+This check queries the named Telnet rule, the opsuser account and TechNova\_Share. The target controls still require configuration in an assigned Windows lab environment. The IP block also requires a real source address from the lab dataset.
+
+\begin{center}\includegraphics[width=0.94\linewidth,height=0.44\textheight,keepaspectratio]{figures/figure-15.png}\end{center}
+
+\smallskip{\small\textit{Figure 15. Microsoft Defender quick scan output on the local Windows PC.}}
+
+The quick scan completed in 2 minutes 30 seconds. The post-scan query returned zero threat detection records.
+
+\section*{Module 7 — Report and submission}
+
+The LaTeX source and compiled PDF are included in the private GitHub repository. The evidence index records their paths and the repository link.
+
+\subsection*{Repository and evidence checklist}
+
+{\small\setlength{\tabcolsep}{0.5pt}
+
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+
+\textbf{Lab item} & \textbf{Repository evidence} \\
+
+\hline
+
+Setup & README.md with both names and roll numbers, the project description and how to run each module. \\
+
+\hline
+
+Hardware & docs/hardware\_plan.md with actual lab-PC inventory, price tables and OS justification. \\
+
+\hline
+
+Network & network/ip\_plan.md, network/office.pkt, and the successful ping screenshot. \\
+
+\hline
+
+Website & web/index.html, style.css, script.js and desktop, 400 px and validation screenshots. \\
+
+\hline
+
+Linux & linux/commands.txt, server\_report.sh, report\_output.txt, permission captures and nginx browser evidence. \\
+
+\hline
+
+Log review & python/log\_analysis.ipynb with outputs, suspicious\_ips.txt, block\_ips.bat and the chart from the instructor CSV. \\
+
+\hline
+
+Security & security/evidence.md with account, policy, firewall, share and Defender outputs. \\
+
+\hline
+
+Submission & report/report.tex, report/report.pdf and GitHub URL. Place the lab captures in screenshots/. \\
+
+\end{tabularx}}
+
+The published main branch includes the repository setup and seven module commits. The appendix records the actual commit history. The manual specifies a repository name based on student roll numbers.
+
+\section*{Conclusion}
+
+The subnet plan accommodates all 85 devices, and three Packet Tracer connectivity tests passed. The website validated the invalid and valid submissions. The executed notebook flagged three addresses in the synthetic data. Ubuntu permissions passed both authorized and denied access tests. The Ubuntu nginx site returned HTTP 200. A Defender quick scan completed on the local PC. Windows account policy, firewall and sharing still require an assigned lab environment. The module files and compiled report were published to GitHub. The manual separately requires each student to contribute to the repository.
+
+\section*{Appendix — Linux and login analysis commands}
+
+\subsection*{Linux setup inside the Ubuntu container}
+
+The following commands configure the users and directory permissions on Ubuntu. The VirtualBox test ran equivalent commands through cloud-init and captured the output on the virtual serial port.
+
+\begin{verbatim}
+
+install -d -m 0755 /srv/technova
+mkdir -p /srv/technova/{staff,dev,guest}
+for entry in staff:staff01 dev:dev01 guest:guest01; do
+  role=${entry%:*}; account=${entry#*:}; group=tn$role
+  groupadd "$group"
+  useradd -m -g "$group" "$account"
+  chown root:"$group" "/srv/technova/$role"
+done
+chmod 2770 /srv/technova/{staff,dev}
+chmod 2750 /srv/technova/guest
+printf "Welcome to TechNova.\n" > /srv/technova/guest/welcome.txt
+chown root:tnguest /srv/technova/guest/welcome.txt
+chmod 0640 /srv/technova/guest/welcome.txt
+ls -l /srv/technova
+chmod +x server_report.sh
+./server_report.sh > report_output.txt
+cat report_output.txt
+
+\end{verbatim}
+
+Create server\_report.sh in the container before running the last three lines. Copy the saved script and output into linux/ on the host using docker cp, or save them through a designated bind mount. Use the same command sequence to assemble linux/commands.txt.
+
+\subsection*{Finish the notebook exports and chart}
+
+For the actual notebook, replace sample\_auth\_log.csv in the Module 5 code with the instructor-provided auth\_log.csv. Add the following lines after the existing listing and run all cells from the python/ folder.
+
+\begin{verbatim}
+
+commands = [
+    f'netsh advfirewall firewall add rule name="Block {ip}" '
+    f'dir=in action=block remoteip={ip}' for ip in flagged
+]
+print("\n".join(commands))
+Path("block_ips.bat").write_text("\n".join(commands) + "\n")
+ax = counts.head(5).plot.bar(title="Failed logins by source IP")
+ax.set(xlabel="Source IP", ylabel="Failed attempts (count)")
+ax.figure.tight_layout()
+ax.figure.savefig("failed_logins.png", dpi=160)
+
+\end{verbatim}
+
+\section*{Appendix — Sample output and Git setup}
+
+\subsection*{First five synthetic login records}
+
+{\small\setlength{\tabcolsep}{0.5pt}
+
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+
+\textbf{Timestamp} & \textbf{Username} & \textbf{Source IP} & \textbf{Result} \\
+
+\hline
+
+2026-12-01 09:00:00 & ops & 203.0.113.84 & FAILED \\
+
+\hline
+
+2026-12-01 09:01:00 & dev & 203.0.113.84 & FAILED \\
+
+\hline
+
+2026-12-01 09:02:00 & staff & 192.0.2.120 & SUCCESS \\
+
+\hline
+
+2026-12-01 09:03:00 & ops & 203.0.113.84 & FAILED \\
+
+\hline
+
+2026-12-01 09:04:00 & dev & 192.0.2.120 & SUCCESS \\
+
+\end{tabularx}}
+
+The sample contained 75 records. The first five rows show three failed attempts from 203.0.113.84 and two successful attempts from 192.0.2.120. The ranking in Figure 10 uses all 75 rows.
+
+\subsection*{Repository setup in Git Bash}
+
+Create the group repository in GitHub and copy its clone URL. Run these commands in Git Bash using the group’s actual URL and repository name.
+
+\begin{verbatim}
+
+git clone <repository-url>
+cd <repository-folder>
+mkdir -p docs network web linux python security report screenshots
+for folder in docs network web linux python security report screenshots; do
+  touch "$folder/.gitkeep"
+done
+# Edit README.md with both names, roll numbers and the project overview.
+git add README.md docs network web linux python security report screenshots
+git commit -m "Initialize TechNova lab repository"
+git push
+
+\end{verbatim}
+
+After each module, stage the files for that module, commit them with a descriptive message and push. Example messages include “Plan hardware and developer OS,” “Test Developers star network,” and “Document Windows security checks.” Each partner should make their own commits. Verify the final count and authors with git log --format="\%h \%an \%s".
+
+\section*{Evidence index by module}
+
+The accompanying repository and evidence archive use the same paths. Embedded figures provide a visual record, and source files reproduce the work.
+
+{\small\setlength{\tabcolsep}{0.5pt}
+
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+
+\textbf{Module} & \textbf{Files} & \textbf{Evidence} \\
+
+\hline
+
+1 · Hardware & docs/hardware\_plan.md & Figure 1 and screenshots/01-hardware-inventory.png \\
+
+\hline
+
+2 · Networking & network/ip\_plan.md and network/office.pkt & Figures 2–3 and screenshots/02-*.png \\
+
+\hline
+
+3 · Web design & web/index.html, web/style.css and web/script.js & Figures 4–7 with desktop, 400 px, error and success captures in screenshots/03-*.png \\
+
+\hline
+
+4 · Ubuntu & linux/server\_report.sh, linux/commands.txt, linux/report\_output.txt and linux/access\_checks.txt & Figures 8–10 and screenshots/04-*.png \\
+
+\hline
+
+5 · Python & python/log\_analysis.ipynb, sample\_auth\_log.csv, suspicious\_ips.txt and block\_ips.bat & Figures 11–12 and screenshots/05-*.png. Source dataset is synthetic. \\
+
+\hline
+
+6 · Windows & security/evidence.md and the associated command records & Figures 13–15 show Windows host readings and the completed Defender scan. \\
+
+\hline
+
+7 · Report & report/report.tex and report/report.pdf. The archive also contains report/Lab14.docx. & GitHub repository status is listed below. \\
+
+\end{tabularx}}
+
+GitHub repository https://github.com/Rafia0428/technova-lab14
+
+Repository setup and module preparation commits were created by Codex. The contribution record reflects those actual commits.
+
+\section*{GitHub — Repository verification}
+
+\begin{center}\includegraphics[width=0.94\linewidth,height=0.44\textheight,keepaspectratio]{figures/figure-16.png}\end{center}
+
+\smallskip{\small\textit{Figure 16. Verified GitHub repository and published commit history.}}
+
+The remote main branch was checked against the local commit. The repository contains the separate module folders, evidence screenshots and PDF report.
+
+\end{document}
