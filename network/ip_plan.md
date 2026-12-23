@@ -1,5 +1,5 @@
 # Module 2 - Network Design - IP Plan
-Name: Aleeza Hafiz | Roll No: 024596
+Name: Rafia | Roll No: 024735
 Given Block: 192.168.20.0/24
 
 ## VLSM - Largest Subnet First
@@ -16,7 +16,7 @@ So Staff gets biggest subnet, then Developers, then Guests.
 Topology: Star Topology
 - 1 Switch in centre
 - 3 PCs + 1 Server connected to switch
-- PC1: 192.168.20.66, PC2: 192.168.20.67, PC3: 192.168.20.68, Server: 192.168.20.69
+- PC0: 192.168.20.66, PC1: 192.168.20.67, PC2: 192.168.20.68, Server0: 192.168.20.69
 - Subnet Mask for all: 255.255.255.224, Gateway: 192.168.20.65
 
 ## Cables
@@ -31,4 +31,4 @@ Advantage: If one PC fails, other PCs still work. Easy to find fault.
 Disadvantage: If the central switch fails, whole network stops.
 
 ## Test
-Ping from PC1 to Server: ping 192.168.20.69 - Reply = Success
+Ping from PC0 to Server0: ping 192.168.20.69 - Reply = Success
