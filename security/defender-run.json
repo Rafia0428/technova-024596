@@ -1,0 +1,7 @@
+{
+  "Command": "Start-MpScan -ScanType QuickScan",
+  "Defender antivirus": "Enabled",
+  "Quick scan started (local)": "2026-12-22 15:08:24",
+  "Quick scan finished (local)": "2026-12-22 15:10:54",
+  "Threat detection records returned": 0
+}
